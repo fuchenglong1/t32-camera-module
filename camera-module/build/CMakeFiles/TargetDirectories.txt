@@ -1,0 +1,7 @@
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/install.dir
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/list_install_components.dir
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/camera-app.dir
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/install/strip.dir
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/install/local.dir
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/rebuild_cache.dir
+/home/st/jz/1024/Zeratul_T41_Release_20230821/Software/userland/7.2.0/imp-t41/camera-module/build/CMakeFiles/edit_cache.dir

@@ -1,0 +1,1 @@
+/usr/bin/cc  -Wall -Wextra -Werror   CMakeFiles/camera-app.dir/src/camera-extra.c.o  -o camera-app  -L/home/st/curl_76/curl/lib -Wl,-rpath,/home/st/curl_76/curl/lib: /home/st/curl_76/curl/lib/libcurl.so -lcjson -lpthread -lm -lrt 

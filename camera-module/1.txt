@@ -1,0 +1,18 @@
+
+cp ./camera-app   /home/st/nfsroot/t32/sample-Encoder-yuv
+cp ./camera-app-static   /home/st/nfsroot/t32/sample-Encoder-yuv
+
+
+
+./build.sh static
+
+
+命令
+结果
+./build.sh
+默认：STATIC_BUILD=y，生成 camera-app-static（libcurl.a + 与 Makefile.param 一致的 libimp/lalog 静态段）
+./build.sh static
+与上面相同（保留旧习惯）
+./build.sh dynamic 或 ./build.sh shared
+生成 camera-app（动态链接 -lcurl）
+./build.sh clean / distclean

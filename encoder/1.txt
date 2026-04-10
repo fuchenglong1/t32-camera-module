@@ -1,0 +1,39 @@
+
+cp sample-Encoder-jpeg /home/st/nfsroot/t32/
+
+cp sample-Encoder-mmc  /home/st/jz/Tassadar-T32-2.1.0.0-20260203/software/board/Ingenic-SDK-T32╱T33/resource/rootfs/zeratul/5.4.0/uclibc/rootfs_camera/usr/bin
+
+cp sample-Encoder-update  /home/st/jz/Tassadar-T32-2.1.0.0-20260203/software/board/Ingenic-SDK-T32╱T33/resource/rootfs/zeratul/5.4.0/uclibc/rootfs_camera/usr/bin
+
+#cp sample-GetFrame  /home/st/jz/Tassadar-T32-2.1.0.0-20260203/software/board/Ingenic-SDK-T32╱T33/resource/rootfs/zeratul/5.4.0/uclibc/rootfs_camera/usr/bin/sample-Encoder-jpeg
+
+
+cp sample-GetFrame-to-Jpeg  /home/st/jz/Tassadar-T32-2.1.0.0-20260203/software/board/Ingenic-SDK-T32╱T33/resource/rootfs/zeratul/5.4.0/uclibc/rootfs_camera/usr/bin/sample-Encoder-jpeg
+
+
+
+Ubuntu 终端里把过长的当前工作目录路径隐藏 / 简化
+export PS1='\u@\h:\W\$ '
+
+# 全部编译
+./build.sh
+  
+
+# 全部清理
+./build.sh clean
+
+# 单独编译某个程序（自动查找所在目录）
+./build.sh sample-Nv12-to-Jpeg
+./build.sh sample-GetFrame
+./build.sh sample-Encoder-jpeg
+
+# 编译整个目录
+./build.sh encoder
+./build.sh framesource
+./build.sh isp
+
+
+cd /home/st/jz/Tassadar-T32-2.1.0.0-20260203/software/board/Ingenic-SDK-T32╱T33/media/zh/samples/libimp-samples && rm -f common/*.o encoder/*.o encoder/sample-Nv12-to-Jpeg && ./build.sh sample-Nv12-to-Jpeg && ls -la encoder/sample-Nv12-to-Jpeg
+
+./sample-Nv12-to-Jpeg /tmp/frame1920x1080_0.nv12 1920 1080 25
+

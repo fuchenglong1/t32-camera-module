@@ -1,0 +1,94 @@
+=============================================================================
+                        软件修改说明
+=============================================================================
+
+修改日期: 2026-02-25
+
+修改人员: AI Assistant
+
+一、修改文件
+-----------------------------------------------------------------------------
+common/sample-common-framesource.c
+
+
+二、问题描述
+-----------------------------------------------------------------------------
+sample-GetFrame 程序首次运行正常，但第二次运行时，第二路（及后续通道）
+无法获取到图片。
+
+根本原因: get_frame() 函数的错误处理路径中存在 "死代码" 问题。
+
+
+三、问题分析
+-----------------------------------------------------------------------------
+原代码 (第87-92行):
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+err_IMP_FrameSource_GetFrame_i:
+    goto err_IMP_FrameSource_SetFrameDepth_1;    // <-- 直接跳转
+    IMP_FrameSource_SetFrameDepth(chnNum, 0);    // <-- 永远不会执行！
+err_IMP_FrameSource_SetFrameDepth_1:
+    close(fd);
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+问题影响:
+1. 正常退出时: SetFrameDepth(0) 正确执行，资源释放
+2. 中途出错时: SetFrameDepth(0) 被跳过，帧缓冲区深度未重置
+3. 下次运行: 通道残留状态导致 IMP_FrameSource_GetFrame() 阻塞或失败
+
+
+四、修改内容
+-----------------------------------------------------------------------------
+删除无效的 goto 语句，确保 SetFrameDepth(0) 在任何退出路径都能执行。
+
+修改前:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+err_IMP_FrameSource_ReleaseFrame_i:
+err_write_frame:
+    IMP_FrameSource_ReleaseFrame(chnNum, frame);
+err_IMP_FrameSource_GetFrame_i:
+    goto err_IMP_FrameSource_SetFrameDepth_1;
+    IMP_FrameSource_SetFrameDepth(chnNum, 0);
+err_IMP_FrameSource_SetFrameDepth_1:
+    close(fd);
+err_open_framefilename:
+    return (void *)-1;
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+修改后:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+err_IMP_FrameSource_ReleaseFrame_i:
+err_write_frame:
+    IMP_FrameSource_ReleaseFrame(chnNum, frame);
+err_IMP_FrameSource_GetFrame_i:
+    IMP_FrameSource_SetFrameDepth(chnNum, 0);
+err_IMP_FrameSource_SetFrameDepth_1:
+    close(fd);
+err_open_framefilename:
+    return (void *)-1;
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+五、修改行数
+-----------------------------------------------------------------------------
+删除: 1 行 (goto 语句)
+
+
+六、测试验证
+-----------------------------------------------------------------------------
+编译命令: ./build.sh sample-GetFrame
+测试方法: 在板卡上连续运行 sample-GetFrame 两次，确认所有通道都能取帧
+
+第一次: ./sample-GetFrame  ->  生成 /tmp/frame*_0.nv12, /tmp/frame*_1.nv12
+第二次: ./sample-GetFrame  ->  所有通道均应正常生成文件
+
+
+七、影响范围
+-----------------------------------------------------------------------------
+受影响程序:
+  - framesource/sample-GetFrame
+  - framesource/sample-GetFrame-joint
+  - 其他调用 sample_get_frame() 的程序
+
+注意: snap_frame() 函数不使用 SetFrameDepth，不受此问题影响。
+
+=============================================================================

@@ -1,0 +1,32 @@
+CONFIG_UCLIBC_BUILD=y
+
+CROSS_COMPILE ?= mips-linux-uclibc-
+
+CC = $(CROSS_COMPILE)gcc
+CPLUSPLUS = $(CROSS_COMPILE)g++
+LD = $(CROSS_COMPILE)ld
+AR = $(CROSS_COMPILE)ar cr
+STRIP = $(CROSS_COMPILE)strip
+
+CFLAGS = $(INCLUDES) -O2 -Wall -march=mips32r2
+
+ifeq ($(CONFIG_UCLIBC_BUILD), y)
+	CFLAGS += -muclibc
+	LDFLAG += -muclibc
+endif
+
+ifeq ($(CONFIG_UCLIBC_BUILD), y)
+	SDK_LIB_DIR = ../../../lib/uclibc
+else
+	SDK_LIB_DIR = ../../../lib/glibc
+endif
+
+SDK_INC_DIR = ../../../include
+
+INCLUDES = -I$(SDK_INC_DIR)
+INCLUDES += -I../common
+
+# 优先静态链接 libimp / libalog，避免运行时依赖 libimp.so
+LIBS = -L$(SDK_LIB_DIR) -Wl,-Bstatic -limp -lalog -Wl,-Bdynamic
+
+LDFLAG += -Wl,-gc-sections
